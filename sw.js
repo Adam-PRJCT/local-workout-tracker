@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dziennik-treningowy-v2';
+const CACHE_NAME = 'dziennik-treningowy-v3';
 const ASSETS = [
   './',
   './index.html',

@@ -95,22 +95,28 @@
 
   // --- Persistence ---
   function loadState() {
+    let raw = null;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        const empty = createEmptyData();
-        saveState(empty);
-        return empty;
+        return createEmptyData();
       }
       const parsed = JSON.parse(raw);
       if (!parsed || !Array.isArray(parsed.days)) {
         throw new Error('Invalid state');
       }
       return normalizeData(parsed);
-    } catch {
-      const empty = createEmptyData();
-      saveState(empty);
-      return empty;
+    } catch (err) {
+      // Never overwrite existing saved data if a read/parse error occurs
+      console.error('Błąd odczytu danych:', err);
+      if (raw) {
+        try {
+          localStorage.setItem(`${STORAGE_KEY}_backup_raw`, raw);
+        } catch {
+          // Ignore backup write failure
+        }
+      }
+      return createEmptyData();
     }
   }
 
