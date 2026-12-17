@@ -287,7 +287,7 @@
     el.btnBack.classList.add('hidden');
     el.btnSettings.classList.remove('hidden');
 
-    el.headerTitle.textContent = 'Trening';
+    el.headerTitle.textContent = 'MY MUSKLES';
     el.headerSubtitle.textContent = editMode ? 'Edytujesz plan dni' : 'Wybierz dzień treningowy';
     el.btnEditMode.textContent = editMode ? 'Gotowe' : 'Edytuj plan';
     el.btnEditMode.classList.toggle('active', editMode);
