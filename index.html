@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dziennik Treningowy</title>
+
+  <!-- PWA & iOS Home Screen meta -->
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="description" content="Prosty, lokalny dziennik ciężarów na siłownię." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trening" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button id="btn-back" class="icon-btn hidden" type="button" aria-label="Wróć do listy dni">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <div class="topbar-titles">
+            <h1 id="header-title">Trening</h1>
+            <p id="header-subtitle" class="subtitle">Twój dziennik ciężarów</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-edit-mode" class="pill-btn" type="button">Edytuj plan</button>
+          <button id="btn-settings" class="icon-btn" type="button" aria-label="Ustawienia">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- HOME VIEW: Days List -->
+      <section id="view-home" class="view">
+        <div id="days-list" class="card-list"></div>
+
+        <button id="btn-add-day" class="add-card-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Dodaj dzień treningowy</span>
+        </button>
+
+        <p class="footer-note">
+          Wszystkie dane zapisują się lokalnie na tym urządzeniu i działają bez internetu.
+        </p>
+      </section>
+
+      <!-- DAY VIEW: Exercises List -->
+      <section id="view-day" class="view hidden">
+        <!-- Workout Progress Card -->
+        <div id="workout-progress-bar" class="progress-card">
+          <div class="progress-header">
+            <span id="progress-label" class="progress-label">Postęp: 0 / 0</span>
+            <button id="btn-finish-workout" class="finish-btn hidden" type="button">Zakończ trening</button>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Edit Day Metadata Bar (visible in Edit Mode) -->
+        <div id="day-edit-banner" class="edit-banner hidden">
+          <span>Tryb edycji planu</span>
+          <button id="btn-edit-current-day" class="text-btn" type="button">Zmień nazwę dnia</button>
+        </div>
+
+        <div id="exercises-list" class="card-list"></div>
+
+        <button id="btn-add-exercise" class="add-card-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Dodaj ćwiczenie</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Add / Edit Day -->
+  <div id="modal-day" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-day-title">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 id="modal-day-title">Nowy dzień treningowy</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-day" aria-label="Zamknij">✕</button>
+      </div>
+      <form id="form-day" class="modal-form">
+        <input type="hidden" id="day-id" />
+        <label class="field">
+          <span>Nazwa dnia *</span>
+          <input id="day-name" type="text" placeholder="np. Dzień 1" required maxlength="60" />
+        </label>
+        <label class="field">
+          <span>Opis / partie (opcjonalnie)</span>
+          <input id="day-subtitle" type="text" placeholder="np. Klatka i Triceps" maxlength="80" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="modal-day">Anuluj</button>
+          <button type="submit" class="btn-primary">Zapisz</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Exercise -->
+  <div id="modal-exercise" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-exercise-title">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 id="modal-exercise-title">Nowe ćwiczenie</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-exercise" aria-label="Zamknij">✕</button>
+      </div>
+      <form id="form-exercise" class="modal-form">
+        <input type="hidden" id="ex-id" />
+        <label class="field">
+          <span>Nazwa ćwiczenia *</span>
+          <input id="ex-name" type="text" placeholder="np. Wyciskanie sztangi na ławce" required maxlength="90" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Ciężar (kg)</span>
+            <input id="ex-weight" type="text" inputmode="decimal" placeholder="np. 60" />
+          </label>
+          <label class="field">
+            <span>Serie</span>
+            <input id="ex-sets" type="text" inputmode="numeric" placeholder="np. 4" maxlength="10" />
+          </label>
+          <label class="field">
+            <span>Powt. (opc.)</span>
+            <input id="ex-reps" type="text" placeholder="np. 8-10" maxlength="14" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Notatka (opcjonalnie)</span>
+          <textarea id="ex-notes" rows="3" placeholder="np. 2 min przerwy, wolne opuszczanie, ławka skos 30°"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="modal-exercise">Anuluj</button>
+          <button type="submit" class="btn-primary">Zapisz</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Weight Input -->
+  <div id="modal-weight" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-weight-title">
+    <div class="modal-sheet modal-sheet-compact">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 id="modal-weight-title">Wpisz ciężar</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-weight" aria-label="Zamknij">✕</button>
+      </div>
+      <form id="form-weight" class="modal-form">
+        <input type="hidden" id="quick-weight-ex-id" />
+        <p id="quick-weight-ex-name" class="muted-label"></p>
+        <label class="field">
+          <span>Nowy ciężar (kg)</span>
+          <input id="quick-weight-input" type="text" inputmode="decimal" placeholder="0" class="input-large" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="modal-weight">Anuluj</button>
+          <button type="submit" class="btn-primary">Zapisz ciężar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings & Backup -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 id="modal-settings-title">Ustawienia</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-settings" aria-label="Zamknij">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-group">
+          <label class="settings-label">Skok przycisków + / − (w kg)</label>
+          <div id="step-segmented" class="segmented">
+            <button type="button" class="seg-btn" data-step="1.25">1,25 kg</button>
+            <button type="button" class="seg-btn" data-step="2.5">2,5 kg</button>
+            <button type="button" class="seg-btn" data-step="5">5 kg</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <label class="settings-label">Kopia zapasowa (lokalny plik)</label>
+          <p class="settings-hint">Zapisz plan i ciężary do pliku JSON, np. przed zmianą telefonu.</p>
+          <div class="settings-btn-row">
+            <button id="btn-export" type="button" class="btn-secondary">Eksportuj JSON</button>
+            <button id="btn-import" type="button" class="btn-secondary">Importuj JSON</button>
+            <input id="input-import-file" type="file" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <label class="settings-label">Reset danych</label>
+          <button id="btn-clear-all" type="button" class="btn-danger">Wyczyść wszystko</button>
+        </div>
+
+        <p class="settings-footnote">
+          Dane przechowywane są wyłącznie w pamięci przeglądarki na tym telefonie. Nic nie jest wysyłane na zewnętrzne serwery.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
