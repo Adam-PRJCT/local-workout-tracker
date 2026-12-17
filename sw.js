@@ -1,13 +1,13 @@
-const CACHE_NAME = 'dziennik-treningowy-v6';
+const CACHE_NAME = 'dziennik-treningowy-v7';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
-  './manifest.webmanifest?v=2',
-  './icons/apple-touch-icon-v2.png',
-  './icons/icon-192-v2.png',
-  './icons/icon-512-v2.png',
+  './manifest.webmanifest?v=3',
+  './icons/apple-touch-icon-v3.png',
+  './icons/icon-192-v3.png',
+  './icons/icon-512-v3.png',
 ];
 
 self.addEventListener('install', (event) => {
