@@ -4,11 +4,12 @@
   const STORAGE_KEY = 'dziennik_treningowy_v1';
 
   // --- Clean initial data (blank plan to customize yourself) ---
-  function createEmptyData(weightStep = 2.5) {
+  function createEmptyData(weightStep = 2.5, theme = 'light') {
     return {
       version: 1,
       settings: {
         weightStep,
+        theme,
       },
       days: [],
     };
@@ -123,6 +124,7 @@
   function normalizeData(data) {
     const step = Number(data?.settings?.weightStep);
     const weightStep = [1.25, 2.5, 5].includes(step) ? step : 2.5;
+    const theme = data?.settings?.theme === 'dark' ? 'dark' : 'light';
     const days = (Array.isArray(data.days) ? data.days : []).map((day) => ({
       id: day.id || uid(),
       name: String(day.name || 'Dzień treningowy').trim(),
@@ -148,7 +150,7 @@
     }));
     return {
       version: 1,
-      settings: { weightStep },
+      settings: { weightStep, theme },
       days,
     };
   }
@@ -174,6 +176,10 @@
     headerTitle: document.getElementById('header-title'),
     headerSubtitle: document.getElementById('header-subtitle'),
     btnEditMode: document.getElementById('btn-edit-mode'),
+    btnTheme: document.getElementById('btn-theme'),
+    iconMoon: document.getElementById('icon-moon'),
+    iconSun: document.getElementById('icon-sun'),
+    metaThemeColor: document.getElementById('meta-theme-color'),
     btnSettings: document.getElementById('btn-settings'),
 
     viewHome: document.getElementById('view-home'),
@@ -241,8 +247,27 @@
     render();
   }
 
+  function applyTheme() {
+    const isDark = data.settings.theme === 'dark';
+    if (isDark) {
+      document.documentElement.dataset.theme = 'dark';
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+    el.iconMoon.classList.toggle('hidden', isDark);
+    el.iconSun.classList.toggle('hidden', !isDark);
+    el.btnTheme.setAttribute(
+      'aria-label',
+      isDark ? 'Przełącz na tryb jasny' : 'Przełącz na tryb ciemny'
+    );
+    if (el.metaThemeColor) {
+      el.metaThemeColor.setAttribute('content', isDark ? '#282a2d' : '#ffffff');
+    }
+  }
+
   // --- Rendering ---
   function render() {
+    applyTheme();
     const activeDay = getCurrentDay();
     if (currentDayId && !activeDay) {
       currentDayId = null;
@@ -515,6 +540,11 @@
     render();
   });
 
+  el.btnTheme.addEventListener('click', () => {
+    data.settings.theme = data.settings.theme === 'dark' ? 'light' : 'dark';
+    commit();
+  });
+
   el.btnSettings.addEventListener('click', () => {
     openModal(el.modalSettings);
   });
@@ -760,7 +790,7 @@
   // Settings: Clear All
   el.btnClearAll.addEventListener('click', () => {
     if (confirm('Na pewno usunąć wszystkie dni i zapisane ciężary?')) {
-      data = createEmptyData(data.settings.weightStep);
+      data = createEmptyData(data.settings.weightStep, data.settings.theme);
       currentDayId = null;
       editMode = false;
       closeModal(el.modalSettings);

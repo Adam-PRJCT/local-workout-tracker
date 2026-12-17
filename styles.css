@@ -4,22 +4,57 @@
   --surface-muted: #f7f8fa;
   --surface-elevated: #e8eaee;
   --surface-done: #f5f6f8;
+  --topbar-bg: rgba(255, 255, 255, 0.94);
   --border: #dcdfe4;
   --border-strong: #c0c5ce;
   --ink: #111315;
+  --ink-inverse: #ffffff;
   --text: #14171a;
   --text-muted: #5c6470;
+  --badge-text: #363d47;
+  --badge-dark-bg: #14171a;
+  --badge-dark-text: #ffffff;
+  --badge-dark-border: transparent;
   --accent: #d92626;
   --accent-hover: #b91c1c;
   --accent-soft: #fef2f2;
+  --accent-text: #b91c1c;
   --accent-border: #fca5a5;
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
+  --backdrop: rgba(17, 19, 21, 0.52);
   --radius-card: 4px;
   --radius-ctrl: 3px;
   --radius-sheet: 6px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+[data-theme="dark"] {
+  --bg: #1c1d1f;
+  --surface: #282a2d;
+  --surface-muted: #323539;
+  --surface-elevated: #3c3f44;
+  --surface-done: #232528;
+  --topbar-bg: rgba(40, 42, 45, 0.95);
+  --border: #3d4046;
+  --border-strong: #53575f;
+  --ink: #f3f4f6;
+  --ink-inverse: #14171a;
+  --text: #e5e7eb;
+  --text-muted: #9ca3af;
+  --badge-text: #d1d5db;
+  --badge-dark-bg: #18191b;
+  --badge-dark-text: #f3f4f6;
+  --badge-dark-border: #4b4f57;
+  --accent: #d92626;
+  --accent-hover: #b91c1c;
+  --accent-soft: rgba(217, 38, 38, 0.16);
+  --accent-text: #fca5a5;
+  --accent-border: rgba(217, 38, 38, 0.5);
+  --danger: #f87171;
+  --danger-soft: rgba(217, 38, 38, 0.16);
+  --backdrop: rgba(0, 0, 0, 0.68);
 }
 
 *,
@@ -66,7 +101,7 @@ textarea {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--topbar-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 3px solid var(--accent);
@@ -162,7 +197,7 @@ textarea {
 .pill-btn.active {
   background: var(--ink);
   border-color: var(--ink);
-  color: #ffffff;
+  color: var(--ink-inverse);
 }
 
 .pill-btn:active {
@@ -278,19 +313,20 @@ textarea {
   font-weight: 700;
   letter-spacing: 0.01em;
   background: var(--surface-elevated);
-  color: #363d47;
+  color: var(--badge-text);
   font-variant-numeric: tabular-nums;
 }
 
 .badge-accent {
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .badge-blue {
-  background: #14171a;
-  color: #ffffff;
+  background: var(--badge-dark-bg);
+  border: 1px solid var(--badge-dark-border);
+  color: var(--badge-dark-text);
 }
 
 /* Progress Card */
@@ -358,16 +394,16 @@ textarea {
   margin-bottom: 12px;
   border-radius: var(--radius-ctrl);
   background: var(--ink);
-  color: #ffffff;
+  color: var(--ink-inverse);
   font-size: 0.84rem;
   font-weight: 700;
 }
 
 .text-btn {
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid currentColor;
   border-radius: 2px;
-  color: #ffffff;
+  color: inherit;
   font-weight: 700;
   font-size: 0.8rem;
   cursor: pointer;
@@ -648,7 +684,7 @@ textarea {
 .add-card-btn:active {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .footer-note {
@@ -664,7 +700,7 @@ textarea {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(17, 19, 21, 0.52);
+  background: var(--backdrop);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   display: flex;
@@ -910,14 +946,15 @@ textarea {
   bottom: calc(20px + var(--safe-bottom));
   transform: translateX(-50%);
   z-index: 80;
-  background: var(--ink);
+  background: #14171a;
   color: #ffffff;
+  border: 1px solid var(--border-strong);
   border-left: 3px solid var(--accent);
   padding: 10px 16px;
   border-radius: var(--radius-ctrl);
   font-size: 0.85rem;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgba(17, 19, 21, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
   max-width: calc(100vw - 32px);
   text-align: center;
 }

@@ -6,15 +6,31 @@
   <title>Dziennik Treningowy</title>
 
   <!-- PWA & iOS Home Screen meta -->
-  <meta name="theme-color" content="#ffffff" />
+  <meta id="meta-theme-color" name="theme-color" content="#ffffff" />
   <meta name="description" content="Prosty, lokalny dziennik ciężarów na siłownię." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Trening" />
+  <meta name="apple-mobile-web-app-title" content="MY MUSKLES" />
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('dziennik_treningowy_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && parsed.settings.theme === 'dark') {
+            document.documentElement.dataset.theme = 'dark';
+            var meta = document.getElementById('meta-theme-color');
+            if (meta) meta.setAttribute('content', '#282a2d');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -36,6 +52,15 @@
         </div>
         <div class="topbar-actions">
           <button id="btn-edit-mode" class="pill-btn" type="button">Edytuj plan</button>
+          <button id="btn-theme" class="icon-btn" type="button" aria-label="Przełącz tryb ciemny" title="Tryb jasny / ciemny">
+            <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
           <button id="btn-settings" class="icon-btn" type="button" aria-label="Ustawienia">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
