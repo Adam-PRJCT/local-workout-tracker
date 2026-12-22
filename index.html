@@ -96,6 +96,14 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <button id="btn-timer-toggle" class="icon-btn hidden" type="button" aria-label="Timer przerwy" title="Timer przerwy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2.5 2" />
+              <path d="M9 2h6" />
+              <path d="M12 2v3" />
+            </svg>
+          </button>
           <button id="btn-edit-mode" class="pill-btn" type="button">Edytuj</button>
           <button id="btn-theme" class="icon-btn" type="button" aria-label="Przełącz tryb ciemny" title="Tryb jasny / ciemny">
             <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
@@ -223,6 +231,13 @@
           <span>Notatka</span>
           <textarea id="ex-notes" rows="3"></textarea>
         </label>
+        <div id="ex-history-section" class="ex-history-section hidden">
+          <div class="ex-history-header">
+            <span class="ex-history-title">Historia</span>
+            <span id="ex-history-pr" class="ex-history-pr"></span>
+          </div>
+          <div id="ex-history-list" class="ex-history-list"></div>
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" data-close="modal-exercise">Anuluj</button>
           <button type="submit" class="btn-primary">Zapisz</button>
@@ -289,8 +304,48 @@
     </div>
   </div>
 
+  <!-- MODAL: Custom Confirmation -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-sheet modal-sheet-compact">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 id="modal-confirm-title">Potwierdź</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-confirm" aria-label="Zamknij">✕</button>
+      </div>
+      <div class="modal-form">
+        <p id="modal-confirm-message" class="confirm-message"></p>
+        <div class="modal-actions">
+          <button id="btn-confirm-cancel" type="button" class="btn-secondary" data-close="modal-confirm">Anuluj</button>
+          <button id="btn-confirm-ok" type="button" class="btn-danger-solid">Usuń</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rest Timer Dock (Day View) -->
+  <div id="timer-dock" class="timer-dock hidden" role="region" aria-label="Timer przerwy">
+    <div class="timer-progress-track">
+      <div id="timer-progress-fill" class="timer-progress-fill" style="width: 0%"></div>
+    </div>
+    <div class="timer-dock-inner">
+      <div class="timer-left">
+        <span id="timer-clock" class="timer-clock">01:30</span>
+        <button id="btn-timer-add15" class="timer-chip" type="button">+15s</button>
+      </div>
+      <div class="timer-right">
+        <button class="timer-chip timer-preset" type="button" data-seconds="60">60s</button>
+        <button class="timer-chip timer-preset" type="button" data-seconds="90">90s</button>
+        <button class="timer-chip timer-preset" type="button" data-seconds="180">3 min</button>
+        <button id="btn-timer-close" class="timer-chip timer-close" type="button" aria-label="Zamknij timer">✕</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button id="toast-undo" class="toast-undo hidden" type="button">Cofnij</button>
+  </div>
 
   <script src="./app.js"></script>
 </body>

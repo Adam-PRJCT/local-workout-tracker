@@ -64,7 +64,7 @@
     return `${r} powt.`;
   }
 
-  function formatLastTrained(isoDate) {
+  function formatShortDate(isoDate) {
     if (!isoDate) return '';
     try {
       const d = new Date(isoDate);
@@ -79,6 +79,20 @@
         day: 'numeric',
         month: 'short',
       });
+    } catch {
+      return '';
+    }
+  }
+
+  function formatLastTrained(isoDate) {
+    return formatShortDate(isoDate);
+  }
+
+  function dateDayKey(isoDate) {
+    try {
+      const d = new Date(isoDate);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     } catch {
       return '';
     }
@@ -135,6 +149,15 @@
           typeof ex.sessionStartWeight === 'number' && !Number.isNaN(ex.sessionStartWeight)
             ? roundWeight(ex.sessionStartWeight)
             : w;
+        const history = Array.isArray(ex.history)
+          ? ex.history
+              .filter((h) => h && h.date && Number.isFinite(Number(h.weight)))
+              .map((h) => ({
+                date: String(h.date),
+                weight: roundWeight(Number(h.weight)),
+              }))
+              .slice(0, 20)
+          : [];
         return {
           id: ex.id || uid(),
           name: String(ex.name || 'Ćwiczenie').trim(),
@@ -144,6 +167,7 @@
           reps: String(ex.reps ?? '').trim(),
           notes: String(ex.notes ?? '').trim(),
           done: Boolean(ex.done),
+          history,
         };
       }),
     }));
@@ -168,6 +192,8 @@
   let currentDayId = null; // null = Home view
   let editMode = false;
   let toastTimer = null;
+  let pendingConfirmAction = null;
+  let pendingUndoAction = null;
 
   // --- DOM Elements ---
   const el = {
@@ -175,6 +201,7 @@
     headerLogo: document.getElementById('header-logo'),
     headerTitle: document.getElementById('header-title'),
     headerSubtitle: document.getElementById('header-subtitle'),
+    btnTimerToggle: document.getElementById('btn-timer-toggle'),
     btnEditMode: document.getElementById('btn-edit-mode'),
     btnTheme: document.getElementById('btn-theme'),
     iconMoon: document.getElementById('icon-moon'),
@@ -212,6 +239,9 @@
     exSetsInput: document.getElementById('ex-sets'),
     exRepsInput: document.getElementById('ex-reps'),
     exNotesInput: document.getElementById('ex-notes'),
+    exHistorySection: document.getElementById('ex-history-section'),
+    exHistoryPr: document.getElementById('ex-history-pr'),
+    exHistoryList: document.getElementById('ex-history-list'),
 
     modalWeight: document.getElementById('modal-weight'),
     formWeight: document.getElementById('form-weight'),
@@ -226,16 +256,40 @@
     inputImportFile: document.getElementById('input-import-file'),
     btnClearAll: document.getElementById('btn-clear-all'),
 
+    modalConfirm: document.getElementById('modal-confirm'),
+    modalConfirmTitle: document.getElementById('modal-confirm-title'),
+    modalConfirmMessage: document.getElementById('modal-confirm-message'),
+    btnConfirmOk: document.getElementById('btn-confirm-ok'),
+
     toast: document.getElementById('toast'),
+    toastText: document.getElementById('toast-text'),
+    toastUndo: document.getElementById('toast-undo'),
+
+    timerDock: document.getElementById('timer-dock'),
+    timerClock: document.getElementById('timer-clock'),
+    timerProgressFill: document.getElementById('timer-progress-fill'),
+    btnTimerAdd15: document.getElementById('btn-timer-add15'),
+    btnTimerClose: document.getElementById('btn-timer-close'),
   };
 
-  function showToast(msg) {
-    el.toast.textContent = msg;
+  function showToast(msg, onUndo = null) {
+    el.toastText.textContent = msg;
+    pendingUndoAction = typeof onUndo === 'function' ? onUndo : null;
+    el.toastUndo.classList.toggle('hidden', !pendingUndoAction);
     el.toast.classList.remove('hidden');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.toast.classList.add('hidden');
-    }, 2400);
+      pendingUndoAction = null;
+    }, pendingUndoAction ? 4500 : 2400);
+  }
+
+  function openConfirmModal({ title, message, confirmLabel = 'Usuń', onConfirm }) {
+    el.modalConfirmTitle.textContent = title;
+    el.modalConfirmMessage.textContent = message;
+    el.btnConfirmOk.textContent = confirmLabel;
+    pendingConfirmAction = onConfirm;
+    openModal(el.modalConfirm);
   }
 
   function getCurrentDay() {
@@ -285,6 +339,7 @@
     el.viewHome.classList.remove('hidden');
     el.viewDay.classList.add('hidden');
     el.btnBack.classList.add('hidden');
+    el.btnTimerToggle.classList.add('hidden');
     el.btnSettings.classList.remove('hidden');
     el.headerLogo.classList.remove('hidden');
 
@@ -325,6 +380,7 @@
                 <button class="ctrl-btn" type="button" data-action="move-day-up" data-id="${day.id}" ${index === 0 ? 'disabled' : ''} aria-label="Przesuń w górę">↑</button>
                 <button class="ctrl-btn" type="button" data-action="move-day-down" data-id="${day.id}" ${index === data.days.length - 1 ? 'disabled' : ''} aria-label="Przesuń w dół">↓</button>
                 <button class="ctrl-btn" type="button" data-action="edit-day" data-id="${day.id}">Zmień</button>
+                <button class="ctrl-btn" type="button" data-action="duplicate-day" data-id="${day.id}">Kopiuj</button>
               </div>
               <button class="ctrl-btn ctrl-btn-danger" type="button" data-action="delete-day" data-id="${day.id}">Usuń</button>
             </div>
@@ -360,6 +416,7 @@
     el.viewHome.classList.add('hidden');
     el.viewDay.classList.remove('hidden');
     el.btnBack.classList.remove('hidden');
+    el.btnTimerToggle.classList.remove('hidden');
     el.btnSettings.classList.add('hidden');
     el.headerLogo.classList.add('hidden');
 
@@ -510,6 +567,34 @@
     el.exSetsInput.value = ex ? ex.sets : '';
     el.exRepsInput.value = ex ? ex.reps : '';
     el.exNotesInput.value = ex ? ex.notes : '';
+
+    const hist = ex && Array.isArray(ex.history) ? ex.history : [];
+    if (hist.length > 0) {
+      const maxWeight = Math.max(ex.weight, ...hist.map((h) => h.weight));
+      el.exHistoryPr.textContent = `Rekord: ${formatWeight(maxWeight)} kg`;
+      el.exHistoryList.innerHTML = hist
+        .slice(0, 8)
+        .map((entry, i) => {
+          const isPr =
+            roundWeight(entry.weight) === roundWeight(maxWeight) &&
+            hist.findIndex((h) => roundWeight(h.weight) === roundWeight(maxWeight)) === i;
+          return `
+            <div class="ex-history-row">
+              <span class="ex-history-date">${escapeHtml(formatShortDate(entry.date))}</span>
+              <span class="ex-history-weight">
+                ${formatWeight(entry.weight)} kg
+                ${isPr ? '<span class="pr-tag">PR</span>' : ''}
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+      el.exHistorySection.classList.remove('hidden');
+    } else {
+      el.exHistorySection.classList.add('hidden');
+      el.exHistoryList.innerHTML = '';
+    }
+
     openModal(el.modalExercise);
     setTimeout(() => el.exNameInput.focus(), 60);
   }
@@ -557,13 +642,40 @@
   el.btnFinishWorkout.addEventListener('click', () => {
     const day = getCurrentDay();
     if (!day) return;
-    day.lastTrained = new Date().toISOString();
+    const nowIso = new Date().toISOString();
+    const todayKey = dateDayKey(nowIso);
+    day.lastTrained = nowIso;
     day.exercises.forEach((ex) => {
+      const weightChanged = roundWeight(ex.weight) !== roundWeight(ex.sessionStartWeight);
+      if ((ex.done || weightChanged) && ex.weight > 0) {
+        if (!Array.isArray(ex.history)) ex.history = [];
+        if (ex.history.length > 0 && dateDayKey(ex.history[0].date) === todayKey) {
+          ex.history[0] = { date: nowIso, weight: roundWeight(ex.weight) };
+        } else {
+          ex.history.unshift({ date: nowIso, weight: roundWeight(ex.weight) });
+          if (ex.history.length > 20) ex.history.length = 20;
+        }
+      }
       ex.done = false;
       ex.sessionStartWeight = ex.weight;
     });
     commit();
     showToast('Trening zapisany');
+  });
+
+  el.btnConfirmOk.addEventListener('click', () => {
+    const action = pendingConfirmAction;
+    pendingConfirmAction = null;
+    closeModal(el.modalConfirm);
+    if (typeof action === 'function') action();
+  });
+
+  el.toastUndo.addEventListener('click', () => {
+    const undo = pendingUndoAction;
+    pendingUndoAction = null;
+    clearTimeout(toastTimer);
+    el.toast.classList.add('hidden');
+    if (typeof undo === 'function') undo();
   });
 
   // Delegated clicks on Days List
@@ -582,6 +694,28 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     } else if (action === 'edit-day') {
       openDayModal(data.days[idx]);
+    } else if (action === 'duplicate-day') {
+      const src = data.days[idx];
+      const copy = {
+        id: uid(),
+        name: `${src.name} (kopia)`,
+        subtitle: src.subtitle,
+        lastTrained: null,
+        exercises: src.exercises.map((ex) => ({
+          id: uid(),
+          name: ex.name,
+          weight: ex.weight,
+          sessionStartWeight: ex.weight,
+          sets: ex.sets,
+          reps: ex.reps,
+          notes: ex.notes,
+          done: false,
+          history: [],
+        })),
+      };
+      data.days.splice(idx + 1, 0, copy);
+      commit();
+      showToast('Skopiowano dzień');
     } else if (action === 'move-day-up' && idx > 0) {
       [data.days[idx - 1], data.days[idx]] = [data.days[idx], data.days[idx - 1]];
       commit();
@@ -589,12 +723,23 @@
       [data.days[idx + 1], data.days[idx]] = [data.days[idx], data.days[idx + 1]];
       commit();
     } else if (action === 'delete-day') {
-      const name = data.days[idx].name;
-      if (confirm(`Usunąć „${name}” wraz ze wszystkimi ćwiczeniami?`)) {
-        data.days.splice(idx, 1);
-        commit();
-        showToast(`Usunięto ${name}`);
-      }
+      const removedDay = data.days[idx];
+      openConfirmModal({
+        title: 'Usuń dzień',
+        message: `Usunąć „${removedDay.name}” wraz z ćwiczeniami?`,
+        confirmLabel: 'Usuń',
+        onConfirm: () => {
+          const currentIdx = data.days.findIndex((d) => d.id === removedDay.id);
+          if (currentIdx === -1) return;
+          data.days.splice(currentIdx, 1);
+          commit();
+          showToast(`Usunięto ${removedDay.name}`, () => {
+            data.days.splice(Math.min(currentIdx, data.days.length), 0, removedDay);
+            commit();
+            showToast('Przywrócono');
+          });
+        },
+      });
     }
   });
 
@@ -629,11 +774,31 @@
       [day.exercises[idx + 1], day.exercises[idx]] = [day.exercises[idx], day.exercises[idx + 1]];
       commit();
     } else if (action === 'delete-ex') {
-      if (confirm(`Usunąć ćwiczenie „${ex.name}”?`)) {
-        day.exercises.splice(idx, 1);
-        commit();
-        showToast('Ćwiczenie usunięte');
-      }
+      const removedEx = day.exercises[idx];
+      openConfirmModal({
+        title: 'Usuń ćwiczenie',
+        message: `Usunąć „${removedEx.name}”?`,
+        confirmLabel: 'Usuń',
+        onConfirm: () => {
+          const targetDay = data.days.find((d) => d.id === day.id);
+          if (!targetDay) return;
+          const currentIdx = targetDay.exercises.findIndex((item) => item.id === removedEx.id);
+          if (currentIdx === -1) return;
+          targetDay.exercises.splice(currentIdx, 1);
+          commit();
+          showToast('Usunięto ćwiczenie', () => {
+            const restoreDay = data.days.find((d) => d.id === day.id);
+            if (!restoreDay) return;
+            restoreDay.exercises.splice(
+              Math.min(currentIdx, restoreDay.exercises.length),
+              0,
+              removedEx
+            );
+            commit();
+            showToast('Przywrócono');
+          });
+        },
+      });
     }
   });
 
@@ -706,6 +871,7 @@
         reps,
         notes,
         done: false,
+        history: [],
       });
       showToast('Dodano ćwiczenie');
     }
@@ -787,14 +953,24 @@
 
   // Settings: Clear All
   el.btnClearAll.addEventListener('click', () => {
-    if (confirm('Na pewno usunąć wszystkie dni i zapisane ciężary?')) {
-      data = createEmptyData(data.settings.weightStep, data.settings.theme);
-      currentDayId = null;
-      editMode = false;
-      closeModal(el.modalSettings);
-      commit();
-      showToast('Wyczyszczono wszystkie dane');
-    }
+    closeModal(el.modalSettings);
+    openConfirmModal({
+      title: 'Wyczyść wszystko',
+      message: 'Usunąć wszystkie dni i zapisane ciężary?',
+      confirmLabel: 'Wyczyść',
+      onConfirm: () => {
+        const snapshot = JSON.parse(JSON.stringify(data));
+        data = createEmptyData(data.settings.weightStep, data.settings.theme);
+        currentDayId = null;
+        editMode = false;
+        commit();
+        showToast('Wyczyszczono dane', () => {
+          data = snapshot;
+          commit();
+          showToast('Przywrócono dane');
+        });
+      },
+    });
   });
 
   // Close modals via [data-close] buttons or clicking backdrop
@@ -815,6 +991,145 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(closeModal);
+    }
+  });
+
+  // --- Rest Timer (60s / 90s / 3 min, wall-clock accurate, vibrate + gentle chime) ---
+  let timerTotalSec = 90;
+  let timerEndAt = 0;
+  let timerTickId = null;
+  let timerFinished = false;
+  let timerAudioCtx = null;
+
+  function unlockAudio() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!timerAudioCtx) timerAudioCtx = new Ctx();
+      if (timerAudioCtx.state === 'suspended') timerAudioCtx.resume();
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  function playTimerChime() {
+    try {
+      if (!timerAudioCtx) unlockAudio();
+      if (!timerAudioCtx) return;
+      const now = timerAudioCtx.currentTime;
+      [880, 1174.66].forEach((freq, i) => {
+        const osc = timerAudioCtx.createOscillator();
+        const gain = timerAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.16);
+        gain.gain.setValueAtTime(0.001, now + i * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.16 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.14);
+        osc.connect(gain);
+        gain.connect(timerAudioCtx.destination);
+        osc.start(now + i * 0.16);
+        osc.stop(now + i * 0.16 + 0.15);
+      });
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  function formatTimerClock(sec) {
+    const clamped = Math.max(0, Math.ceil(sec));
+    const m = String(Math.floor(clamped / 60)).padStart(2, '0');
+    const s = String(clamped % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function highlightPreset(sec) {
+    document.querySelectorAll('.timer-preset').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.seconds) === sec);
+    });
+  }
+
+  function updateTimerDisplay() {
+    if (!timerEndAt) return;
+    const remMs = timerEndAt - Date.now();
+    const remSec = Math.max(0, remMs / 1000);
+    el.timerClock.textContent = formatTimerClock(remSec);
+    const pct = timerTotalSec > 0 ? Math.max(0, Math.min(100, (remSec / timerTotalSec) * 100)) : 0;
+    el.timerProgressFill.style.width = `${pct}%`;
+
+    if (remMs <= 0 && !timerFinished) {
+      timerFinished = true;
+      clearInterval(timerTickId);
+      timerTickId = null;
+      el.timerDock.classList.remove('is-finished');
+      void el.timerDock.offsetWidth;
+      el.timerDock.classList.add('is-finished');
+      if (typeof navigator.vibrate === 'function') {
+        navigator.vibrate([220, 100, 220]);
+      }
+      playTimerChime();
+      showToast('Koniec przerwy!');
+    }
+  }
+
+  function startRestTimer(seconds) {
+    unlockAudio();
+    timerTotalSec = seconds;
+    timerEndAt = Date.now() + seconds * 1000;
+    timerFinished = false;
+    el.timerDock.classList.remove('hidden', 'is-finished');
+    document.body.classList.add('has-timer');
+    el.btnTimerToggle.classList.add('is-active');
+    highlightPreset(seconds);
+    updateTimerDisplay();
+    clearInterval(timerTickId);
+    timerTickId = setInterval(updateTimerDisplay, 250);
+  }
+
+  function stopRestTimer() {
+    clearInterval(timerTickId);
+    timerTickId = null;
+    timerEndAt = 0;
+    timerFinished = false;
+    el.timerDock.classList.add('hidden');
+    el.timerDock.classList.remove('is-finished');
+    document.body.classList.remove('has-timer');
+    el.btnTimerToggle.classList.remove('is-active');
+  }
+
+  el.btnTimerToggle.addEventListener('click', () => {
+    if (el.timerDock.classList.contains('hidden')) {
+      startRestTimer(90);
+    } else {
+      stopRestTimer();
+    }
+  });
+
+  document.querySelectorAll('.timer-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      startRestTimer(Number(btn.dataset.seconds) || 90);
+    });
+  });
+
+  el.btnTimerAdd15.addEventListener('click', () => {
+    unlockAudio();
+    if (!timerEndAt || timerFinished) {
+      startRestTimer(15);
+      highlightPreset(0);
+      return;
+    }
+    timerEndAt += 15000;
+    const newRem = Math.ceil((timerEndAt - Date.now()) / 1000);
+    if (newRem > timerTotalSec) timerTotalSec = newRem;
+    timerFinished = false;
+    el.timerDock.classList.remove('is-finished');
+    updateTimerDisplay();
+  });
+
+  el.btnTimerClose.addEventListener('click', stopRestTimer);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && timerEndAt && !timerFinished) {
+      updateTimerDisplay();
     }
   });
 
