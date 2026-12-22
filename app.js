@@ -345,7 +345,7 @@
               }
             </div>
             <div class="day-meta-row">
-              <span class="badge badge-blue">${escapeHtml(exLabel)}</span>
+              <span class="badge">${escapeHtml(exLabel)}</span>
               ${progressBadge}
               ${lastBadge}
             </div>
@@ -381,9 +381,11 @@
     const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
     el.progressBarCard.classList.toggle('hidden', total === 0 || editMode);
-    el.progressLabel.textContent = `${doneCount} / ${total}`;
+    el.progressLabel.textContent = `${doneCount} / ${total} wykonane`;
     el.progressFill.style.width = `${percent}%`;
     el.btnFinishWorkout.classList.toggle('hidden', doneCount === 0 && !anyWeightChanged);
+
+    el.exercisesList.classList.toggle('is-empty', total === 0);
 
     if (total === 0) {
       el.exercisesList.innerHTML = `
@@ -403,10 +405,22 @@
         const delta = roundWeight(ex.weight - ex.sessionStartWeight);
         let deltaMarkup = '';
         if (delta > 0) {
-          deltaMarkup = `<span class="weight-delta">+${formatWeight(delta)} kg</span>`;
+          deltaMarkup = `<span class="weight-delta">+${formatWeight(delta)}</span>`;
         } else if (delta < 0) {
-          deltaMarkup = `<span class="weight-delta down">${formatWeight(delta)} kg</span>`;
+          deltaMarkup = `<span class="weight-delta down">${formatWeight(delta)}</span>`;
         }
+
+        const metaParts = [];
+        if (setsText) metaParts.push(`<span>${escapeHtml(setsText)}</span>`);
+        if (editMode) {
+          metaParts.push(`<span>${formatWeight(ex.weight)} kg</span>`);
+        } else if (deltaMarkup) {
+          metaParts.push(deltaMarkup);
+        }
+        const sublineHtml =
+          metaParts.length > 0
+            ? `<div class="exercise-subline">${metaParts.join('<span>·</span>')}</div>`
+            : '';
 
         const editControls = editMode
           ? `
@@ -421,26 +435,22 @@
           `
           : '';
 
-        const weightBar = editMode
+        const stepperHtml = editMode
           ? ''
           : `
-            <div class="weight-bar">
-              <button class="step-btn" type="button" data-action="step-weight" data-id="${ex.id}" data-delta="${-step}" aria-label="Zmniejsz ciężar o ${stepLabel} kg">
-                −${stepLabel}
-              </button>
+            <div class="weight-stepper">
+              <button class="step-btn" type="button" data-action="step-weight" data-id="${ex.id}" data-delta="${-step}" aria-label="Zmniejsz ciężar o ${stepLabel} kg">−</button>
               <button class="weight-display-btn" type="button" data-action="open-weight-modal" data-id="${ex.id}" aria-label="Edytuj ciężar ${escapeHtml(ex.name)}">
-                <span class="weight-value">${formatWeight(ex.weight)} kg</span>
-                ${deltaMarkup}
+                <span class="weight-value">${formatWeight(ex.weight)}</span>
+                <span class="weight-unit">kg</span>
               </button>
-              <button class="step-btn step-btn-plus" type="button" data-action="step-weight" data-id="${ex.id}" data-delta="${step}" aria-label="Zwiększ ciężar o ${stepLabel} kg">
-                +${stepLabel}
-              </button>
+              <button class="step-btn step-btn-plus" type="button" data-action="step-weight" data-id="${ex.id}" data-delta="${step}" aria-label="Zwiększ ciężar o ${stepLabel} kg">+</button>
             </div>
           `;
 
         return `
-          <article class="exercise-card ${ex.done && !editMode ? 'is-done' : ''}">
-            <div class="exercise-top">
+          <article class="exercise-row ${ex.done && !editMode ? 'is-done' : ''}">
+            <div class="exercise-row-main">
               ${
                 editMode
                   ? ''
@@ -452,30 +462,13 @@
                     </button>
                   `
               }
-              <div class="exercise-main">
-                <div class="exercise-header-line">
-                  <h3 class="exercise-name">${escapeHtml(ex.name)}</h3>
-                  ${
-                    editMode
-                      ? ''
-                      : `
-                        <button class="mini-icon-btn" type="button" data-action="edit-ex" data-id="${ex.id}" aria-label="Edytuj ćwiczenie i notatkę">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 20h9" />
-                            <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                          </svg>
-                        </button>
-                      `
-                  }
-                </div>
-                <div class="exercise-meta">
-                  ${setsText ? `<span class="badge badge-blue">${escapeHtml(setsText)}</span>` : ''}
-                  ${editMode ? `<span class="badge">${formatWeight(ex.weight)} kg</span>` : ''}
-                </div>
-                ${ex.notes ? `<p class="exercise-note">${escapeHtml(ex.notes)}</p>` : ''}
-              </div>
+              <button class="exercise-info-btn" type="button" data-action="edit-ex" data-id="${ex.id}">
+                <span class="exercise-name">${escapeHtml(ex.name)}</span>
+                ${sublineHtml}
+                ${ex.notes ? `<span class="exercise-note-inline">${escapeHtml(ex.notes)}</span>` : ''}
+              </button>
+              ${stepperHtml}
             </div>
-            ${weightBar}
             ${editControls}
           </article>
         `;

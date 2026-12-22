@@ -172,57 +172,57 @@ textarea {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-ctrl);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.08s ease;
 }
 
 .icon-btn svg {
-  width: 19px;
-  height: 19px;
+  width: 20px;
+  height: 20px;
 }
 
 .icon-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
   background: var(--surface-elevated);
+  color: var(--ink);
 }
 
 .pill-btn {
-  height: 38px;
-  padding: 0 13px;
+  height: 36px;
+  padding: 0 10px;
   border-radius: var(--radius-ctrl);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.84rem;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease, opacity 0.12s ease;
 }
 
 .pill-btn.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--ink-inverse);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .pill-btn:active {
-  transform: scale(0.97);
+  opacity: 0.7;
 }
 
 /* Main Content */
@@ -258,7 +258,6 @@ textarea {
 .day-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--ink);
   border-radius: var(--radius-card);
   padding: 15px 15px 14px;
   display: flex;
@@ -275,7 +274,6 @@ textarea {
 .day-card.clickable:active {
   transform: scale(0.99);
   background: var(--surface-muted);
-  border-left-color: var(--accent);
 }
 
 .day-card-top {
@@ -344,14 +342,9 @@ textarea {
   color: var(--badge-dark-text);
 }
 
-/* Progress Card */
+/* Progress Strip (compact, frameless) */
 .progress-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 13px 15px;
-  margin-bottom: 12px;
-  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.04);
+  padding: 2px 2px 12px;
 }
 
 .progress-header {
@@ -359,35 +352,34 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .progress-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .finish-btn {
-  padding: 7px 12px;
+  padding: 4px 2px;
   border-radius: var(--radius-ctrl);
   border: none;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 0.8rem;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
 }
 
 .finish-btn:active {
-  background: var(--accent-hover);
-  transform: scale(0.97);
+  opacity: 0.7;
 }
 
 .progress-track {
-  height: 6px;
+  height: 3px;
   border-radius: 1px;
   background: var(--surface-elevated);
   overflow: hidden;
@@ -425,40 +417,52 @@ textarea {
   padding: 4px 9px;
 }
 
-/* Exercise Cards */
-.exercise-card {
+/* Grouped Exercise List (compact native rows with hairline dividers) */
+.exercise-group {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--border-strong);
   border-radius: var(--radius-card);
-  padding: 14px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.04);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  gap: 0;
 }
 
-.exercise-card.is-done {
-  background: var(--surface-done);
-  border-color: var(--border);
-  border-left-color: var(--accent);
+.exercise-group.is-empty {
+  background: transparent;
+  border: none;
 }
 
-.exercise-top {
+.exercise-row {
+  padding: 12px 12px;
   display: flex;
-  align-items: flex-start;
-  gap: 11px;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  transition: background 0.15s ease;
+}
+
+.exercise-row + .exercise-row {
+  border-top: 1px solid var(--border);
+}
+
+.exercise-row.is-done {
+  background: var(--surface-done);
+}
+
+.exercise-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 /* Sharp geometric square checkbox */
 .check-btn {
-  width: 30px;
-  height: 30px;
-  margin-top: 1px;
+  width: 26px;
+  height: 26px;
   border-radius: 3px;
-  border: 2px solid var(--border-strong);
-  background: var(--surface);
+  border: 1.8px solid var(--border-strong);
+  background: transparent;
   color: transparent;
   display: inline-flex;
   align-items: center;
@@ -469,120 +473,105 @@ textarea {
 }
 
 .check-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
 }
 
-.exercise-card.is-done .check-btn {
+.exercise-row.is-done .check-btn {
   background: var(--accent);
   border-color: var(--accent);
   color: #ffffff;
 }
 
-.exercise-main {
+.exercise-info-btn {
   flex: 1;
   min-width: 0;
-}
-
-.exercise-header-line {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .exercise-name {
   margin: 0;
-  font-size: 1.02rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.28;
   color: var(--ink);
   word-break: break-word;
 }
 
-.exercise-card.is-done .exercise-name {
+.exercise-row.is-done .exercise-name {
   color: var(--text-muted);
   text-decoration: line-through;
   text-decoration-color: rgba(92, 100, 112, 0.55);
 }
 
-.mini-icon-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-ctrl);
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
+.exercise-subline {
+  font-size: 0.78rem;
   color: var(--text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.mini-icon-btn svg {
-  width: 15px;
-  height: 15px;
-}
-
-.mini-icon-btn:active {
-  background: var(--surface-elevated);
-  color: var(--ink);
-}
-
-.exercise-meta {
+  font-variant-numeric: tabular-nums;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-top: 6px;
+  gap: 4px;
 }
 
-.exercise-note {
-  margin: 8px 0 0;
-  padding: 7px 10px;
-  border-radius: 2px;
-  background: var(--surface-muted);
-  border-left: 2px solid var(--border-strong);
-  font-size: 0.82rem;
+.exercise-note-inline {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
   color: var(--text-muted);
-  line-height: 1.4;
+  opacity: 0.85;
+  line-height: 1.32;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-/* Weight Stepper Bar — crisp geometric segmented look */
-.weight-bar {
-  display: grid;
-  grid-template-columns: 74px 1fr 74px;
-  gap: 6px;
+.weight-delta {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.weight-delta.down {
+  color: var(--text-muted);
+}
+
+/* Compact Inline Weight Stepper */
+.weight-stepper {
+  display: inline-flex;
   align-items: stretch;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctrl);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--surface-muted);
 }
 
 .step-btn {
-  min-height: 46px;
-  border-radius: var(--radius-ctrl);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-muted);
+  width: 34px;
+  min-height: 38px;
+  border: none;
+  background: transparent;
   color: var(--ink);
-  font-size: 0.94rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 700;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.08s ease, background 0.12s ease;
+  transition: background 0.1s ease;
 }
 
 .step-btn-plus {
   background: var(--accent);
-  border-color: var(--accent);
   color: #ffffff;
 }
 
 .step-btn:active {
-  transform: scale(0.96);
   background: var(--surface-elevated);
 }
 
@@ -591,17 +580,18 @@ textarea {
 }
 
 .weight-display-btn {
-  min-height: 46px;
-  border-radius: var(--radius-ctrl);
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  padding: 5px 10px;
+  min-width: 60px;
+  min-height: 38px;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 7px;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: inline-flex;
+  align-items: baseline;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
 }
 
 .weight-display-btn:active {
@@ -609,26 +599,16 @@ textarea {
 }
 
 .weight-value {
-  font-size: 1.24rem;
+  font-size: 0.94rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
-.weight-sub {
+.weight-unit {
   font-size: 0.7rem;
-  color: var(--text-muted);
-}
-
-.weight-delta {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.weight-delta.down {
+  font-weight: 600;
   color: var(--text-muted);
 }
 
