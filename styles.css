@@ -4,7 +4,7 @@
   --surface-muted: #f7f8fa;
   --surface-elevated: #e8eaee;
   --surface-done: #f5f6f8;
-  --topbar-bg: rgba(255, 255, 255, 0.94);
+  --topbar-bg: rgba(241, 242, 244, 0.92);
   --border: #dcdfe4;
   --border-strong: #c0c5ce;
   --ink: #111315;
@@ -38,7 +38,7 @@
   --surface-muted: #323539;
   --surface-elevated: #3c3f44;
   --surface-done: #232528;
-  --topbar-bg: rgba(40, 42, 45, 0.95);
+  --topbar-bg: rgba(28, 29, 31, 0.92);
   --border: #3d4046;
   --border-strong: #53575f;
   --ink: #f3f4f6;
@@ -100,17 +100,21 @@ textarea {
   flex-direction: column;
 }
 
-/* Header */
+/* Header — seamless unified background (Option A) */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
   background: var(--topbar-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 3px solid var(--accent);
-  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
   padding-top: var(--safe-top);
+  transition: border-color 0.18s ease;
+}
+
+.topbar.is-scrolled {
+  border-bottom-color: var(--border);
 }
 
 .topbar-inner {
@@ -118,7 +122,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 12px 14px 10px;
 }
 
 .topbar-left {
@@ -228,7 +232,7 @@ textarea {
 /* Main Content */
 .main-content {
   flex: 1;
-  padding: 16px 14px calc(32px + var(--safe-bottom));
+  padding: 6px 14px calc(32px + var(--safe-bottom));
 }
 
 .card-list {
@@ -965,7 +969,6 @@ textarea {
   inset: 0;
   z-index: 100;
   background: var(--bg);
-  border-top: 3px solid var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;

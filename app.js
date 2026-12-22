@@ -261,7 +261,7 @@
       isDark ? 'Przełącz na tryb jasny' : 'Przełącz na tryb ciemny'
     );
     if (el.metaThemeColor) {
-      el.metaThemeColor.setAttribute('content', isDark ? '#282a2d' : '#ffffff');
+      el.metaThemeColor.setAttribute('content', isDark ? '#1c1d1f' : '#f1f2f4');
     }
   }
 
@@ -817,6 +817,16 @@
       document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(closeModal);
     }
   });
+
+  // --- Subtle header divider only when scrolled ---
+  const topbarEl = document.querySelector('.topbar');
+  if (topbarEl) {
+    const syncScrollBorder = () => {
+      topbarEl.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+    window.addEventListener('scroll', syncScrollBorder, { passive: true });
+    syncScrollBorder();
+  }
 
   // --- Clean up splash screen after curtain animation completes ---
   const splashEl = document.getElementById('splash-screen');
