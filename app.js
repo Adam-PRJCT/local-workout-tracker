@@ -2,6 +2,25 @@
   'use strict';
 
   const STORAGE_KEY = 'dziennik_treningowy_v1';
+  const LAST_QUOTE_KEY = 'dziennik_treningowy_last_quote';
+
+  const FOOTER_QUOTES = [
+    'Co robimy dzisiaj, Siłaczu?',
+    'Dwie fabryki tirów Scania na klate',
+    'I pamiętajcie.',
+    'Moc, energia, kreatyna',
+    'Kurczak, ryż i kreatyna zrobią z ciebie skyrwysyna.',
+    'Klata, plecy, barki',
+    'Paradoksalnie to głównie dieta, proszę Pani.',
+    'Jak boli to rośnie.',
+    'Ból barku to normalna sprawa.',
+    'Nogi się robi jak się chodzi.',
+    'Zwycięzcy mają czuć mróz. Chłód zwycięstwa.',
+    'Kto będzie nosił łodzie, synu?',
+    'Nie chcesz to wypierdalaj, przyjdzie młodszy.',
+    'Light weight, baby!',
+    'YEAH BUDDY!',
+  ];
 
   // --- Clean initial data (blank plan to customize yourself) ---
   function createEmptyData(weightStep = 2.5, theme = 'light') {
@@ -212,6 +231,7 @@
     viewHome: document.getElementById('view-home'),
     daysList: document.getElementById('days-list'),
     btnAddDay: document.getElementById('btn-add-day'),
+    footerQuote: document.getElementById('footer-quote'),
 
     viewDay: document.getElementById('view-day'),
     progressBarCard: document.getElementById('workout-progress-bar'),
@@ -1126,9 +1146,33 @@
 
   el.btnTimerClose.addEventListener('click', stopRestTimer);
 
+  function pickRandomQuote() {
+    if (!el.footerQuote || FOOTER_QUOTES.length === 0) return;
+    let lastIdx = -1;
+    try {
+      const saved = localStorage.getItem(LAST_QUOTE_KEY);
+      if (saved !== null) lastIdx = parseInt(saved, 10);
+    } catch {
+      // Ignore storage error
+    }
+    let nextIdx = Math.floor(Math.random() * FOOTER_QUOTES.length);
+    if (FOOTER_QUOTES.length > 1 && nextIdx === lastIdx) {
+      nextIdx = (nextIdx + 1 + Math.floor(Math.random() * (FOOTER_QUOTES.length - 1))) % FOOTER_QUOTES.length;
+    }
+    try {
+      localStorage.setItem(LAST_QUOTE_KEY, String(nextIdx));
+    } catch {
+      // Ignore storage error
+    }
+    el.footerQuote.textContent = FOOTER_QUOTES[nextIdx];
+  }
+
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && timerEndAt && !timerFinished) {
-      updateTimerDisplay();
+    if (!document.hidden) {
+      pickRandomQuote();
+      if (timerEndAt && !timerFinished) {
+        updateTimerDisplay();
+      }
     }
   });
 
@@ -1164,5 +1208,6 @@
   }
 
   // Initial render
+  pickRandomQuote();
   render();
 })();
