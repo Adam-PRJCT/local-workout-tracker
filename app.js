@@ -9,7 +9,7 @@
     'Dwie fabryki tirów Scania na klate',
     'I pamiętajcie.',
     'Moc, energia, kreatyna',
-    'Kurczak, ryż i kreatyna zrobią z ciebie skyrwysyna.',
+    'Kurczak, ryż i kreatyna zrobią z ciebie skurwysyna.',
     'Klata, plecy, barki',
     'Paradoksalnie to głównie dieta, proszę Pani.',
     'Jak boli to rośnie.',
