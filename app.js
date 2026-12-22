@@ -65,23 +65,22 @@
   }
 
   function formatLastTrained(isoDate) {
-    if (!isoDate) return 'Jeszcze nie trenowano';
+    if (!isoDate) return '';
     try {
       const d = new Date(isoDate);
-      if (Number.isNaN(d.getTime())) return 'Jeszcze nie trenowano';
+      if (Number.isNaN(d.getTime())) return '';
       const today = new Date();
       const sameDay =
         d.getFullYear() === today.getFullYear() &&
         d.getMonth() === today.getMonth() &&
         d.getDate() === today.getDate();
-      if (sameDay) return 'Ostatnio: dzisiaj';
-      const formatted = d.toLocaleDateString('pl-PL', {
+      if (sameDay) return 'Dzisiaj';
+      return d.toLocaleDateString('pl-PL', {
         day: 'numeric',
         month: 'short',
       });
-      return `Ostatnio: ${formatted}`;
     } catch {
-      return 'Jeszcze nie trenowano';
+      return '';
     }
   }
 
@@ -173,6 +172,7 @@
   // --- DOM Elements ---
   const el = {
     btnBack: document.getElementById('btn-back'),
+    headerLogo: document.getElementById('header-logo'),
     headerTitle: document.getElementById('header-title'),
     headerSubtitle: document.getElementById('header-subtitle'),
     btnEditMode: document.getElementById('btn-edit-mode'),
@@ -286,17 +286,19 @@
     el.viewDay.classList.add('hidden');
     el.btnBack.classList.add('hidden');
     el.btnSettings.classList.remove('hidden');
+    el.headerLogo.classList.remove('hidden');
 
     el.headerTitle.textContent = 'MY MUSKLES';
-    el.headerSubtitle.textContent = editMode ? 'Edytujesz plan dni' : 'Wybierz dzień treningowy';
-    el.btnEditMode.textContent = editMode ? 'Gotowe' : 'Edytuj plan';
+    el.headerTitle.classList.add('is-brand');
+    el.headerSubtitle.textContent = '';
+    el.headerSubtitle.classList.add('hidden');
+    el.btnEditMode.textContent = editMode ? 'Gotowe' : 'Edytuj';
     el.btnEditMode.classList.toggle('active', editMode);
 
     if (data.days.length === 0) {
       el.daysList.innerHTML = `
         <div class="empty-state">
-          <h3>Twój plan jest pusty</h3>
-          <p>Dodaj swój pierwszy dzień treningowy (np. Dzień 1), a potem wpisz ćwiczenia i ciężary.</p>
+          <h3>Brak dni treningowych</h3>
         </div>
       `;
       return;
@@ -309,9 +311,12 @@
         const exLabel = pluralize(total, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń');
         const hasProgress = doneCount > 0;
         const progressBadge = hasProgress
-          ? `<span class="badge badge-accent">W trakcie: ${doneCount}/${total}</span>`
+          ? `<span class="badge badge-accent">${doneCount}/${total}</span>`
           : '';
-        const lastBadge = `<span class="badge">${escapeHtml(formatLastTrained(day.lastTrained))}</span>`;
+        const lastTrainedText = formatLastTrained(day.lastTrained);
+        const lastBadge = lastTrainedText
+          ? `<span class="badge">${escapeHtml(lastTrainedText)}</span>`
+          : '';
 
         const editControls = editMode
           ? `
@@ -356,9 +361,13 @@
     el.viewDay.classList.remove('hidden');
     el.btnBack.classList.remove('hidden');
     el.btnSettings.classList.add('hidden');
+    el.headerLogo.classList.add('hidden');
 
     el.headerTitle.textContent = day.name;
-    el.headerSubtitle.textContent = day.subtitle || formatLastTrained(day.lastTrained);
+    el.headerTitle.classList.remove('is-brand');
+    const subText = day.subtitle || formatLastTrained(day.lastTrained);
+    el.headerSubtitle.textContent = subText;
+    el.headerSubtitle.classList.toggle('hidden', !subText);
     el.btnEditMode.textContent = editMode ? 'Gotowe' : 'Edytuj';
     el.btnEditMode.classList.toggle('active', editMode);
 
@@ -372,18 +381,14 @@
     const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
     el.progressBarCard.classList.toggle('hidden', total === 0 || editMode);
-    el.progressLabel.textContent =
-      doneCount === total && total > 0
-        ? `Wszystko zaliczone! (${doneCount} / ${total})`
-        : `Postęp treningu: ${doneCount} / ${total}`;
+    el.progressLabel.textContent = `${doneCount} / ${total}`;
     el.progressFill.style.width = `${percent}%`;
     el.btnFinishWorkout.classList.toggle('hidden', doneCount === 0 && !anyWeightChanged);
 
     if (total === 0) {
       el.exercisesList.innerHTML = `
         <div class="empty-state">
-          <h3>Brak ćwiczeń w tym dniu</h3>
-          <p>Kliknij „Dodaj ćwiczenie” poniżej, aby dodać pierwszy wpis z ciężarem i seriami.</p>
+          <h3>Brak ćwiczeń</h3>
         </div>
       `;
       return;
@@ -396,11 +401,11 @@
       .map((ex, index) => {
         const setsText = formatSetsLabel(ex.sets, ex.reps);
         const delta = roundWeight(ex.weight - ex.sessionStartWeight);
-        let deltaMarkup = `<span class="weight-sub">Kliknij, aby wpisać</span>`;
+        let deltaMarkup = '';
         if (delta > 0) {
-          deltaMarkup = `<span class="weight-delta">+${formatWeight(delta)} kg (było ${formatWeight(ex.sessionStartWeight)} kg)</span>`;
+          deltaMarkup = `<span class="weight-delta">+${formatWeight(delta)} kg</span>`;
         } else if (delta < 0) {
-          deltaMarkup = `<span class="weight-delta down">${formatWeight(delta)} kg (było ${formatWeight(ex.sessionStartWeight)} kg)</span>`;
+          deltaMarkup = `<span class="weight-delta down">${formatWeight(delta)} kg</span>`;
         }
 
         const editControls = editMode
@@ -496,9 +501,9 @@
   }
 
   function openDayModal(day = null) {
-    el.modalDayTitle.textContent = day ? 'Edytuj dzień' : 'Nowy dzień treningowy';
+    el.modalDayTitle.textContent = day ? 'Edytuj dzień' : 'Nowy dzień';
     el.dayIdInput.value = day ? day.id : '';
-    el.dayNameInput.value = day ? day.name : `Dzień ${data.days.length + 1}`;
+    el.dayNameInput.value = day ? day.name : '';
     el.daySubtitleInput.value = day ? day.subtitle : '';
     openModal(el.modalDay);
     setTimeout(() => el.dayNameInput.focus(), 60);
@@ -509,7 +514,7 @@
     el.exIdInput.value = ex ? ex.id : '';
     el.exNameInput.value = ex ? ex.name : '';
     el.exWeightInput.value = ex ? formatWeight(ex.weight) : '';
-    el.exSetsInput.value = ex ? ex.sets : '3';
+    el.exSetsInput.value = ex ? ex.sets : '';
     el.exRepsInput.value = ex ? ex.reps : '';
     el.exNotesInput.value = ex ? ex.notes : '';
     openModal(el.modalExercise);
@@ -565,7 +570,7 @@
       ex.sessionStartWeight = ex.weight;
     });
     commit();
-    showToast('Trening zapisany! Nowe ciężary gotowe na kolejny raz.');
+    showToast('Trening zapisany');
   });
 
   // Delegated clicks on Days List

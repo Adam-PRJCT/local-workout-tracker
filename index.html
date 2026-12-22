@@ -82,12 +82,21 @@
             </svg>
           </button>
           <div class="topbar-titles">
-            <h1 id="header-title">MY MUSKLES</h1>
-            <p id="header-subtitle" class="subtitle">Twój dziennik ciężarów</p>
+            <div class="topbar-brand-row">
+              <svg id="header-logo" class="header-logo" width="26" height="14" viewBox="0 0 112 58" fill="none" aria-hidden="true">
+                <rect x="14" y="25" width="84" height="8" rx="1.5" fill="var(--splash-bar)" />
+                <rect x="26" y="7" width="13" height="44" rx="2" fill="var(--splash-plate)" />
+                <rect x="73" y="7" width="13" height="44" rx="2" fill="var(--splash-plate)" />
+                <rect x="15" y="13" width="9" height="32" rx="2" fill="var(--accent)" />
+                <rect x="88" y="13" width="9" height="32" rx="2" fill="var(--accent)" />
+              </svg>
+              <h1 id="header-title">MY MUSKLES</h1>
+            </div>
+            <p id="header-subtitle" class="subtitle hidden"></p>
           </div>
         </div>
         <div class="topbar-actions">
-          <button id="btn-edit-mode" class="pill-btn" type="button">Edytuj plan</button>
+          <button id="btn-edit-mode" class="pill-btn" type="button">Edytuj</button>
           <button id="btn-theme" class="icon-btn" type="button" aria-label="Przełącz tryb ciemny" title="Tryb jasny / ciemny">
             <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -117,7 +126,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span>Dodaj dzień treningowy</span>
+          <span>Dodaj dzień</span>
         </button>
 
         <p class="footer-note">
@@ -140,8 +149,8 @@
 
         <!-- Edit Day Metadata Bar (visible in Edit Mode) -->
         <div id="day-edit-banner" class="edit-banner hidden">
-          <span>Tryb edycji planu</span>
-          <button id="btn-edit-current-day" class="text-btn" type="button">Zmień nazwę dnia</button>
+          <span>Edycja planu</span>
+          <button id="btn-edit-current-day" class="text-btn" type="button">Zmień nazwę</button>
         </div>
 
         <div id="exercises-list" class="card-list"></div>
@@ -161,18 +170,18 @@
     <div class="modal-sheet">
       <div class="modal-handle"></div>
       <div class="modal-header">
-        <h2 id="modal-day-title">Nowy dzień treningowy</h2>
+        <h2 id="modal-day-title">Nowy dzień</h2>
         <button class="icon-btn modal-close" type="button" data-close="modal-day" aria-label="Zamknij">✕</button>
       </div>
       <form id="form-day" class="modal-form">
         <input type="hidden" id="day-id" />
         <label class="field">
-          <span>Nazwa dnia *</span>
-          <input id="day-name" type="text" placeholder="np. Dzień 1" required maxlength="60" />
+          <span>Nazwa</span>
+          <input id="day-name" type="text" required maxlength="60" />
         </label>
         <label class="field">
-          <span>Opis / partie (opcjonalnie)</span>
-          <input id="day-subtitle" type="text" placeholder="np. Klatka i Triceps" maxlength="80" />
+          <span>Opis</span>
+          <input id="day-subtitle" type="text" maxlength="80" />
         </label>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" data-close="modal-day">Anuluj</button>
@@ -193,26 +202,26 @@
       <form id="form-exercise" class="modal-form">
         <input type="hidden" id="ex-id" />
         <label class="field">
-          <span>Nazwa ćwiczenia *</span>
-          <input id="ex-name" type="text" placeholder="np. Wyciskanie sztangi na ławce" required maxlength="90" />
+          <span>Ćwiczenie</span>
+          <input id="ex-name" type="text" required maxlength="90" />
         </label>
         <div class="field-row">
           <label class="field">
             <span>Ciężar (kg)</span>
-            <input id="ex-weight" type="text" inputmode="decimal" placeholder="np. 60" />
+            <input id="ex-weight" type="text" inputmode="decimal" />
           </label>
           <label class="field">
             <span>Serie</span>
-            <input id="ex-sets" type="text" inputmode="numeric" placeholder="np. 4" maxlength="10" />
+            <input id="ex-sets" type="text" inputmode="numeric" maxlength="10" />
           </label>
           <label class="field">
-            <span>Powt. (opc.)</span>
-            <input id="ex-reps" type="text" placeholder="np. 8-10" maxlength="14" />
+            <span>Powt.</span>
+            <input id="ex-reps" type="text" maxlength="14" />
           </label>
         </div>
         <label class="field">
-          <span>Notatka (opcjonalnie)</span>
-          <textarea id="ex-notes" rows="3" placeholder="np. 2 min przerwy, wolne opuszczanie, ławka skos 30°"></textarea>
+          <span>Notatka</span>
+          <textarea id="ex-notes" rows="3"></textarea>
         </label>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" data-close="modal-exercise">Anuluj</button>
@@ -234,12 +243,12 @@
         <input type="hidden" id="quick-weight-ex-id" />
         <p id="quick-weight-ex-name" class="muted-label"></p>
         <label class="field">
-          <span>Nowy ciężar (kg)</span>
-          <input id="quick-weight-input" type="text" inputmode="decimal" placeholder="0" class="input-large" required />
+          <span>Ciężar (kg)</span>
+          <input id="quick-weight-input" type="text" inputmode="decimal" class="input-large" required />
         </label>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" data-close="modal-weight">Anuluj</button>
-          <button type="submit" class="btn-primary">Zapisz ciężar</button>
+          <button type="submit" class="btn-primary">Zapisz</button>
         </div>
       </form>
     </div>
@@ -255,7 +264,7 @@
       </div>
       <div class="settings-body">
         <div class="settings-group">
-          <label class="settings-label">Skok przycisków + / − (w kg)</label>
+          <label class="settings-label">Skok + / −</label>
           <div id="step-segmented" class="segmented">
             <button type="button" class="seg-btn" data-step="1.25">1,25 kg</button>
             <button type="button" class="seg-btn" data-step="2.5">2,5 kg</button>
@@ -264,8 +273,7 @@
         </div>
 
         <div class="settings-group">
-          <label class="settings-label">Kopia zapasowa (lokalny plik)</label>
-          <p class="settings-hint">Zapisz plan i ciężary do pliku JSON, np. przed zmianą telefonu.</p>
+          <label class="settings-label">Kopia zapasowa</label>
           <div class="settings-btn-row">
             <button id="btn-export" type="button" class="btn-secondary">Eksportuj JSON</button>
             <button id="btn-import" type="button" class="btn-secondary">Importuj JSON</button>
@@ -274,13 +282,9 @@
         </div>
 
         <div class="settings-group">
-          <label class="settings-label">Reset danych</label>
+          <label class="settings-label">Dane</label>
           <button id="btn-clear-all" type="button" class="btn-danger">Wyczyść wszystko</button>
         </div>
-
-        <p class="settings-footnote">
-          Dane przechowywane są wyłącznie w pamięci przeglądarki na tym telefonie. Nic nie jest wysyłane na zewnętrzne serwery.
-        </p>
       </div>
     </div>
   </div>
