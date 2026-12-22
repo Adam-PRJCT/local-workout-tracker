@@ -820,6 +820,18 @@
     }
   });
 
+  // --- Clean up splash screen after curtain animation completes ---
+  const splashEl = document.getElementById('splash-screen');
+  if (splashEl) {
+    const removeSplash = () => {
+      if (splashEl.parentNode) splashEl.remove();
+    };
+    splashEl.addEventListener('animationend', (e) => {
+      if (e.target === splashEl) removeSplash();
+    });
+    setTimeout(removeSplash, 1450);
+  }
+
   // --- Register Service Worker for Offline PWA Support ---
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {

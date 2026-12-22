@@ -15,6 +15,8 @@
   --badge-dark-bg: #14171a;
   --badge-dark-text: #ffffff;
   --badge-dark-border: transparent;
+  --splash-bar: #363d47;
+  --splash-plate: #14171a;
   --accent: #d92626;
   --accent-hover: #b91c1c;
   --accent-soft: #fef2f2;
@@ -47,6 +49,8 @@
   --badge-dark-bg: #18191b;
   --badge-dark-text: #f3f4f6;
   --badge-dark-border: #4b4f57;
+  --splash-bar: #9ca3af;
+  --splash-plate: #f3f4f6;
   --accent: #d92626;
   --accent-hover: #b91c1c;
   --accent-soft: rgba(217, 38, 38, 0.16);
@@ -957,4 +961,131 @@ textarea {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
   max-width: calc(100vw - 32px);
   text-align: center;
+}
+
+/* Splash Screen (Weight Loading + Curtain Slide-Up Reveal) */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-top: 3px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  will-change: transform;
+  animation: splashCurtainUp 0.38s cubic-bezier(0.65, 0, 0.2, 1) 0.86s forwards;
+}
+
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.splash-dumbbell {
+  transform-origin: center;
+  animation: splashImpactPop 0.22s ease-out 0.54s both;
+}
+
+.splash-bar {
+  fill: var(--splash-bar);
+  transform-origin: center;
+  animation: splashBarIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) 0.04s both;
+}
+
+.splash-plate {
+  fill: var(--splash-plate);
+}
+
+.splash-accent {
+  fill: var(--accent);
+}
+
+.splash-inner-l {
+  animation: splashSlideL 0.24s cubic-bezier(0.18, 0.9, 0.3, 1.15) 0.18s both;
+}
+
+.splash-inner-r {
+  animation: splashSlideR 0.24s cubic-bezier(0.18, 0.9, 0.3, 1.15) 0.18s both;
+}
+
+.splash-outer-l {
+  animation: splashSlideLFar 0.24s cubic-bezier(0.18, 0.9, 0.3, 1.15) 0.34s both;
+}
+
+.splash-outer-r {
+  animation: splashSlideRFar 0.24s cubic-bezier(0.18, 0.9, 0.3, 1.15) 0.34s both;
+}
+
+.splash-brand {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+  animation: splashBrandUp 0.28s ease-out 0.4s both;
+}
+
+@keyframes splashBarIn {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes splashSlideL {
+  from { transform: translateX(-28px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes splashSlideR {
+  from { transform: translateX(28px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes splashSlideLFar {
+  from { transform: translateX(-34px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes splashSlideRFar {
+  from { transform: translateX(34px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes splashImpactPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes splashBrandUp {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes splashCurtainUp {
+  to {
+    transform: translateY(-102%);
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen {
+    animation: splashFadeQuick 0.2s ease-out 0.15s forwards;
+  }
+  .splash-dumbbell,
+  .splash-bar,
+  .splash-inner-l,
+  .splash-inner-r,
+  .splash-outer-l,
+  .splash-outer-r,
+  .splash-brand {
+    animation: none;
+  }
+  @keyframes splashFadeQuick {
+    to { opacity: 0; pointer-events: none; }
+  }
 }
