@@ -1067,7 +1067,6 @@
         navigator.vibrate([220, 100, 220]);
       }
       playTimerChime();
-      showToast('Koniec przerwy!');
     }
   }
 
