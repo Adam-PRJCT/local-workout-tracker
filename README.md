@@ -4,6 +4,13 @@ A zero-cost, offline-first workout & weight tracker PWA (with a Polish UI) built
 
 **Live app:** https://adam-prjct.github.io/local-workout-tracker/
 
+<p align="center">
+  <img src="screenshots/HomeDARK.jpeg" width="195" alt="Home screen dark mode" />
+  <img src="screenshots/HomeLIGHT.jpeg" width="195" alt="Home screen light mode" />
+  <img src="screenshots/Excercise.jpeg" width="195" alt="Exercise screen" />
+  <img src="screenshots/Timer.jpeg" width="195" alt="Rest timer" />
+</p>
+
 ## How it works
 
 **MY MUSKLES** is built with pure vanilla **HTML5, CSS3, and JavaScript**—no frameworks, no build step, and no backend—hosted statically on **GitHub Pages**.
@@ -33,11 +40,3 @@ Open **https://adam-prjct.github.io/local-workout-tracker/** on your phone:
 ### Android (Chrome)
 1. Tap the **`⋮`** menu in the top right corner.
 2. Tap **Add to Home screen** → **Install**.
-
-## Run locally
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000`.
