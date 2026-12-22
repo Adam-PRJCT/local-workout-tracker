@@ -580,7 +580,7 @@ textarea {
 }
 
 .weight-display-btn {
-  min-width: 60px;
+  min-width: 64px;
   min-height: 38px;
   border: none;
   border-left: 1px solid var(--border);
@@ -589,9 +589,10 @@ textarea {
   padding: 0 7px;
   cursor: pointer;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 2px;
+  white-space: nowrap;
 }
 
 .weight-display-btn:active {
@@ -601,6 +602,7 @@ textarea {
 .weight-value {
   font-size: 0.94rem;
   font-weight: 800;
+  line-height: 1;
   letter-spacing: -0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -609,6 +611,8 @@ textarea {
 .weight-unit {
   font-size: 0.7rem;
   font-weight: 600;
+  line-height: 1;
+  padding-top: 2px;
   color: var(--text-muted);
 }
 
