@@ -8,7 +8,7 @@ A zero-cost, offline-first workout & weight tracker PWA (with a Polish UI) built
   <img src="screenshots/HomeDARK.jpeg" width="195" alt="Home screen dark mode" />
   <img src="screenshots/HomeLIGHT.jpeg" width="195" alt="Home screen light mode" />
   <img src="screenshots/Excercise.jpeg" width="195" alt="Exercise screen" />
-  <img src="screenshots/Timer.jpeg" width="195" alt="Rest timer" />
+  <img src="screenshots/TIMER.jpeg" width="195" alt="Rest timer" />
 </p>
 
 ## How it works
